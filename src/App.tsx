@@ -17,6 +17,11 @@ import {
 import { AdminAuthModal } from './components/AdminAuthModal';
 import { FaqAccordion } from './components/FaqAccordion';
 import {
+  FormationCheckoutModal,
+  type FormationAccessResult,
+  type FormationItem,
+} from './components/FormationCheckoutModal';
+import {
   MarketAiAnalyzer,
   type SubscriberAccessInfo,
 } from './components/MarketAiAnalyzer';
@@ -51,6 +56,10 @@ export default function App() {
   const [adminToken, setAdminToken] = useState<string | null>(null);
   const [subscriberInfo, setSubscriberInfo] =
     useState<SubscriberAccessInfo | null>(null);
+  const [selectedFormation, setSelectedFormation] =
+    useState<FormationItem | null>(null);
+  const [formationAccessResult, setFormationAccessResult] =
+    useState<FormationAccessResult | null>(null);
   const [expiredNotice, setExpiredNotice] = useState<string | null>(null);
   const [remainingMs, setRemainingMs] = useState<number | null>(null);
 
@@ -141,20 +150,36 @@ export default function App() {
         }
         const payload = (await res.json()) as {
           status?: string;
+          kind?: string;
           token?: string;
           planLabel?: string;
           expiresAt?: string;
+          formationTitle?: string;
+          accessUrl?: string | null;
+          accessMessage?: string | null;
         };
         if (!active) return;
-        if (payload.status === 'approved' && payload.token && payload.expiresAt) {
-          setExpiredNotice(null);
-          setSubscriberInfo({
-            token: payload.token,
-            planLabel: payload.planLabel || 'Abonnement IA',
-            expiresAt: payload.expiresAt,
-          });
-          cleanUrl();
-          return;
+        if (payload.status === 'approved') {
+          if (payload.kind === 'formation') {
+            setSelectedFormation(null);
+            setFormationAccessResult({
+              formationTitle: payload.formationTitle || 'Formation',
+              accessUrl: payload.accessUrl ?? null,
+              accessMessage: payload.accessMessage ?? null,
+            });
+            cleanUrl();
+            return;
+          }
+          if (payload.token && payload.expiresAt) {
+            setExpiredNotice(null);
+            setSubscriberInfo({
+              token: payload.token,
+              planLabel: payload.planLabel || 'Abonnement IA',
+              expiresAt: payload.expiresAt,
+            });
+            cleanUrl();
+            return;
+          }
         }
         if (payload.status === 'rejected' || payload.status === 'expired') {
           cleanUrl();
@@ -535,7 +560,13 @@ export default function App() {
               {idx === reviewsInsertIndex && (
                 <ReviewsCarousel list={profile.reviews} />
               )}
-              <PageItemCard item={item} />
+              <PageItemCard
+                item={item}
+                onBuyFormation={(formation) => {
+                  setFormationAccessResult(null);
+                  setSelectedFormation(formation);
+                }}
+              />
             </Fragment>
           ))}
           {reviewsInsertIndex === profile.items.length && (
@@ -636,6 +667,22 @@ export default function App() {
           onClose={() => setEditorOpen(false)}
         />
       )}
+
+      <FormationCheckoutModal
+        formation={selectedFormation}
+        accessResult={formationAccessResult}
+        brandName={profile.brandName || 'FXJET'}
+        saspayConfigured={saspayConfigured}
+        supportUrl={profile.supportUrl}
+        onAccessGranted={(result) => {
+          setSelectedFormation(null);
+          setFormationAccessResult(result);
+        }}
+        onClose={() => {
+          setSelectedFormation(null);
+          setFormationAccessResult(null);
+        }}
+      />
     </div>
   );
 }

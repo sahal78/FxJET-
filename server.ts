@@ -37,8 +37,11 @@ interface StoredAiAccessCode {
 interface StoredPaymentRequest {
   id: string;
   claimHash: string;
+  kind?: 'subscription' | 'formation';
   planId: string;
   planLabel: string;
+  formationId?: string;
+  formationTitle?: string;
   durationDays: number;
   amount: number;
   currency: string;
@@ -114,8 +117,15 @@ function sanitizeStoredPayments(raw: unknown): StoredPaymentRequest[] {
       {
         id: r.id.slice(0, 80),
         claimHash: r.claimHash.slice(0, 128),
+        kind: r.kind === 'formation' ? 'formation' : 'subscription',
         planId: typeof r.planId === 'string' ? r.planId.slice(0, 80) : '',
         planLabel: r.planLabel.slice(0, 60),
+        formationId:
+          typeof r.formationId === 'string' ? r.formationId.slice(0, 80) : undefined,
+        formationTitle:
+          typeof r.formationTitle === 'string'
+            ? r.formationTitle.slice(0, 160)
+            : undefined,
         durationDays:
           typeof r.durationDays === 'number' && Number.isFinite(r.durationDays)
             ? Math.max(1, Math.min(366, Math.round(r.durationDays)))
@@ -377,6 +387,8 @@ function sanitizeProfile(input: Partial<LinkPageData>): LinkPageData {
           return [{ id, kind: 'title', title: str(r.title, 120) }];
         }
         if (r.kind === 'formation') {
+          const rawUrl = normalizeUrl(str(r.url, 1000)) ?? '';
+          const cleanUrl = rawUrl.toLowerCase().includes('chariow') ? '' : rawUrl;
           return [
             {
               id,
@@ -384,7 +396,9 @@ function sanitizeProfile(input: Partial<LinkPageData>): LinkPageData {
               title: str(r.title, 160),
               subtitle: str(r.subtitle, 200) || undefined,
               description: str(r.description, 1000) || undefined,
-              url: normalizeUrl(str(r.url, 1000)) ?? '',
+              url: cleanUrl,
+              accessUrl: normalizeUrl(str(r.accessUrl, 1000)) ?? undefined,
+              accessMessage: str(r.accessMessage, 600) || undefined,
               image: normalizeUrl(str(r.image, 1500000)) ?? undefined,
               price:
                 typeof r.price === 'number' && Number.isFinite(r.price)
@@ -1234,6 +1248,29 @@ async function verifySasPayCheckoutSession(
   }
 }
 
+function sanitizePublicProfile(
+  profile: LinkPageData,
+  isOwner: boolean
+): LinkPageData {
+  if (isOwner) return profile;
+  return {
+    ...profile,
+    items: profile.items.map((item) => {
+      if (item.kind !== 'formation') return item;
+      const hasAccessLink = Boolean(
+        normalizeUrl(item.accessUrl) || normalizeUrl(item.url)
+      );
+      return {
+        ...item,
+        url: '',
+        accessUrl: undefined,
+        accessMessage: undefined,
+        hasAccessLink,
+      };
+    }),
+  };
+}
+
 function approvePaymentAndIssueCode(
   state: StoredState,
   paymentId: string,
@@ -1242,9 +1279,38 @@ function approvePaymentAndIssueCode(
     charged?: string;
     netAmount?: string;
   }
-): { codeEntry: StoredAiAccessCode; rawCode: string | null } | null {
+): {
+  codeEntry?: StoredAiAccessCode;
+  rawCode: string | null;
+  expiresAtIso?: string;
+} | null {
   const payment = state.paymentRequests.find((p) => p.id === paymentId);
   if (!payment) return null;
+
+  if (payment.kind === 'formation') {
+    const createdAt = payment.approvedAt || new Date().toISOString();
+    if (payment.status !== 'approved') {
+      const nextPayments = state.paymentRequests.map((p) =>
+        p.id === payment.id
+          ? {
+              ...p,
+              status: 'approved' as const,
+              approvedAt: createdAt,
+              saspayPaymentId: accounting?.saspayPaymentId || p.saspayPaymentId,
+              charged: accounting?.charged || p.charged,
+              netAmount: accounting?.netAmount || p.netAmount,
+            }
+          : p
+      );
+      writeState({
+        profile: state.profile,
+        adminHash: state.adminHash,
+        aiAccessCodes: state.aiAccessCodes,
+        paymentRequests: nextPayments,
+      });
+    }
+    return { rawCode: null };
+  }
 
   if (payment.status === 'approved' && payment.codeId) {
     const existing = state.aiAccessCodes.find((c) => c.id === payment.codeId);
@@ -1252,6 +1318,7 @@ function approvePaymentAndIssueCode(
       return {
         codeEntry: existing,
         rawCode: unsealAccessCode(payment.sealedCode),
+        expiresAtIso: new Date(existing.expiresAt).toISOString(),
       };
     }
   }
@@ -1296,7 +1363,11 @@ function approvePaymentAndIssueCode(
     paymentRequests: nextPayments,
   });
 
-  return { codeEntry, rawCode };
+  return {
+    codeEntry,
+    rawCode,
+    expiresAtIso: new Date(codeEntry.expiresAt).toISOString(),
+  };
 }
 
 async function startServer() {
@@ -1316,8 +1387,9 @@ async function startServer() {
     const adminConfigured = Boolean(envPasscode || state.adminHash);
     const saspayConfigured = Boolean(getSasPayConfig());
     const access = isAuthorizedForAi(req, state);
+    const owner = isAuthorizedOwner(req);
     res.json({
-      profile: state.profile,
+      profile: sanitizePublicProfile(state.profile, owner),
       adminConfigured,
       saspayConfigured,
       accessGranted: access.authorized,
@@ -1675,10 +1747,12 @@ async function startServer() {
 
     const body = req.body as {
       planId?: unknown;
+      formationId?: unknown;
       customerName?: unknown;
       customerEmail?: unknown;
     };
     const planId = String(body?.planId ?? '').trim();
+    const formationId = String(body?.formationId ?? '').trim();
     const customerName = String(body?.customerName ?? '')
       .trim()
       .slice(0, 80);
@@ -1700,17 +1774,58 @@ async function startServer() {
     }
 
     const state = readState();
-    const matchedPlan = (state.profile.plans ?? []).find((p) => p.id === planId);
-    if (!matchedPlan) {
-      res.status(400).json({ error: 'Formule d’abonnement introuvable.' });
-      return;
+    let paymentKind: 'subscription' | 'formation' = 'subscription';
+    let itemId = '';
+    let itemLabel = '';
+    let itemPrice = 0;
+    let itemCurrency = 'FCFA';
+    let durationDays = 7;
+    let description = '';
+
+    if (formationId) {
+      const matchedFormation = state.profile.items.find(
+        (i): i is Extract<PageItem, { kind: 'formation' }> =>
+          i.kind === 'formation' && i.id === formationId
+      );
+      if (!matchedFormation) {
+        res.status(400).json({ error: 'Formation introuvable.' });
+        return;
+      }
+      if (
+        typeof matchedFormation.price !== 'number' ||
+        !Number.isFinite(matchedFormation.price) ||
+        matchedFormation.price <= 0
+      ) {
+        res.status(400).json({
+          error: 'Le tarif de cette formation n’est pas encore défini.',
+        });
+        return;
+      }
+      paymentKind = 'formation';
+      itemId = matchedFormation.id;
+      itemLabel = matchedFormation.title.slice(0, 60);
+      itemPrice = matchedFormation.price;
+      itemCurrency = matchedFormation.currency?.trim() || 'FCFA';
+      description = `Formation ${state.profile.brandName || 'FXJET'} — ${matchedFormation.title}`;
+    } else {
+      const matchedPlan = (state.profile.plans ?? []).find((p) => p.id === planId);
+      if (!matchedPlan) {
+        res.status(400).json({ error: 'Formule d’abonnement introuvable.' });
+        return;
+      }
+      paymentKind = 'subscription';
+      itemId = matchedPlan.id;
+      itemLabel = matchedPlan.duration;
+      itemPrice = matchedPlan.price;
+      itemCurrency = matchedPlan.currency;
+      durationDays = resolveDurationDaysFromPlan(matchedPlan.duration);
+      description = `Abonnement IA ${state.profile.brandName || 'FXJET'} — ${matchedPlan.duration}`;
     }
 
     const requestId = crypto.randomUUID();
     const claimSecret = crypto.randomBytes(24).toString('hex');
     const claimHash = hashAccessCode(claimSecret);
-    const durationDays = resolveDurationDaysFromPlan(matchedPlan.duration);
-    const saspayCurrency = mapCurrencyToSasPay(matchedPlan.currency);
+    const saspayCurrency = mapCurrencyToSasPay(itemCurrency);
 
     const rawAppUrl = (process.env.APP_URL ?? '').trim().replace(/\/+$/, '');
     const reqOrigin =
@@ -1722,16 +1837,18 @@ async function startServer() {
 
     try {
       const saspayPayload: Record<string, unknown> = {
-        amount: matchedPlan.price.toFixed(2),
+        amount: itemPrice.toFixed(2),
         currency: saspayCurrency,
-        description: `Abonnement IA ${state.profile.brandName || 'FXJET'} — ${matchedPlan.duration}`,
+        description,
         customer_email: customerEmail,
         customer_name: customerName,
         return_url: returnUrl,
         metadata: {
           fxjet_request_id: requestId,
-          plan_id: matchedPlan.id,
-          duration_days: durationDays,
+          kind: paymentKind,
+          ...(paymentKind === 'formation'
+            ? { formation_id: itemId }
+            : { plan_id: itemId, duration_days: durationDays }),
         },
       };
 
@@ -1776,11 +1893,14 @@ async function startServer() {
       const requestEntry: StoredPaymentRequest = {
         id: requestId,
         claimHash,
-        planId: matchedPlan.id,
-        planLabel: matchedPlan.duration,
+        kind: paymentKind,
+        planId: paymentKind === 'subscription' ? itemId : '',
+        planLabel: itemLabel,
+        formationId: paymentKind === 'formation' ? itemId : undefined,
+        formationTitle: paymentKind === 'formation' ? itemLabel : undefined,
         durationDays,
-        amount: matchedPlan.price,
-        currency: matchedPlan.currency,
+        amount: itemPrice,
+        currency: itemCurrency,
         contact: `${customerName} (${customerEmail})`.slice(0, 80),
         reference: `SASPAY:${saspaySessionId}`,
         provider: 'saspay',
@@ -1809,6 +1929,7 @@ async function startServer() {
 
       res.json({
         configured: true,
+        kind: paymentKind,
         requestId,
         claimSecret,
         checkoutUrl,
@@ -1963,6 +2084,26 @@ async function startServer() {
       return;
     }
 
+    if (payment.kind === 'formation') {
+      const formationItem = state.profile.items.find(
+        (i): i is Extract<PageItem, { kind: 'formation' }> =>
+          i.kind === 'formation' && i.id === payment.formationId
+      );
+      const accessUrl =
+        normalizeUrl(formationItem?.accessUrl) ||
+        normalizeUrl(formationItem?.url) ||
+        null;
+      res.json({
+        status: 'approved',
+        kind: 'formation',
+        formationId: payment.formationId,
+        formationTitle: formationItem?.title || payment.formationTitle || payment.planLabel,
+        accessUrl,
+        accessMessage: formationItem?.accessMessage || null,
+      });
+      return;
+    }
+
     const codeEntry = payment.codeId
       ? state.aiAccessCodes.find((c) => c.id === payment.codeId)
       : undefined;
@@ -1977,6 +2118,7 @@ async function startServer() {
 
     res.json({
       status: 'approved',
+      kind: 'subscription',
       token: issueSubscriberToken(codeEntry),
       planLabel: codeEntry.planLabel,
       expiresAt: new Date(codeEntry.expiresAt).toISOString(),
@@ -2033,7 +2175,7 @@ async function startServer() {
 
     res.json({
       code: result.rawCode,
-      expiresAt: new Date(result.codeEntry.expiresAt).toISOString(),
+      expiresAt: result.expiresAtIso,
     });
   });
 
@@ -2183,7 +2325,8 @@ async function startServer() {
     res.json({
       ok: true,
       requestId: payment.id,
-      expiresAt: new Date(result.codeEntry.expiresAt).toISOString(),
+      kind: payment.kind ?? 'subscription',
+      expiresAt: result.expiresAtIso,
     });
   });
 
@@ -2234,7 +2377,7 @@ async function startServer() {
     res.json({
       ok: true,
       requestId: payment.id,
-      expiresAt: new Date(result.codeEntry.expiresAt).toISOString(),
+      expiresAt: result.expiresAtIso,
     });
   });
 

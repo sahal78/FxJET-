@@ -11,7 +11,13 @@ function formatPrice(price: number, currency?: string): string {
   return `${price.toLocaleString('fr-FR')} ${currency?.trim() || '$'}`;
 }
 
-export function PageItemCard({ item }: { item: PageItem }) {
+export function PageItemCard({
+  item,
+  onBuyFormation,
+}: {
+  item: PageItem;
+  onBuyFormation?: (item: Extract<PageItem, { kind: 'formation' }>) => void;
+}) {
   const [imgError, setImgError] = useState(false);
 
   if (item.kind === 'title') {
@@ -29,11 +35,10 @@ export function PageItemCard({ item }: { item: PageItem }) {
     const hasImage = Boolean(item.image && !imgError);
 
     return (
-      <a
-        href={href ?? '#'}
-        target={href ? '_blank' : undefined}
-        rel={href ? 'noopener noreferrer' : undefined}
-        className="block overflow-hidden rounded-2xl border border-white/10 bg-[#17171c] transition duration-150 hover:border-amber-400/60 focus-visible:outline-2 focus-visible:outline-amber-400"
+      <button
+        type="button"
+        onClick={() => onBuyFormation?.(item)}
+        className="block w-full overflow-hidden rounded-2xl border border-white/10 bg-[#17171c] text-left transition duration-150 hover:border-amber-400/60 focus-visible:outline-2 focus-visible:outline-amber-400"
       >
         <div className="relative">
           {hasImage ? (
@@ -85,14 +90,12 @@ export function PageItemCard({ item }: { item: PageItem }) {
               <span />
             )}
 
-            {href && (
-              <span className="shrink-0 whitespace-nowrap rounded-full bg-amber-400 px-4 py-2 text-sm font-bold text-black transition-colors hover:bg-amber-300">
-                {item.cta?.trim() || 'Voir'} ›
-              </span>
-            )}
+            <span className="shrink-0 whitespace-nowrap rounded-full bg-amber-400 px-4 py-2 text-sm font-bold text-black transition-colors hover:bg-amber-300">
+              {item.cta?.trim() || "Je m'inscris"} ›
+            </span>
           </div>
         </div>
-      </a>
+      </button>
     );
   }
 

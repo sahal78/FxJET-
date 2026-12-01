@@ -167,7 +167,9 @@ export function ProfileEditorDrawer({
             kind: 'formation',
             title: 'Nouvelle formation',
             subtitle: '',
-            url: 'https://',
+            url: '',
+            accessUrl: '',
+            accessMessage: '',
             image: DEFAULT_PROFILE.items.find((i) => i.kind === 'formation')?.image,
             price: 25000,
             currency: 'FCFA',
@@ -540,20 +542,48 @@ export function ProfileEditorDrawer({
                           placeholder="Sous-titre (optionnel)"
                           className={inputClass}
                         />
-                        <input
-                          type="text"
-                          value={item.url}
-                          onChange={(e) =>
-                            updateItem(item.id, { url: e.target.value })
-                          }
-                          placeholder="URL (https://...)"
-                          className={inputClass}
-                        />
+                        {item.kind === 'link' && (
+                          <input
+                            type="text"
+                            value={item.url}
+                            onChange={(e) =>
+                              updateItem(item.id, { url: e.target.value })
+                            }
+                            placeholder="URL (https://...)"
+                            className={inputClass}
+                          />
+                        )}
                       </>
                     )}
 
                     {item.kind === 'formation' && (
                       <div className="space-y-2.5 pt-1">
+                        <div className="space-y-1.5 rounded-xl border border-emerald-400/25 bg-emerald-500/[0.06] p-2.5">
+                          <label className="block text-[11px] font-bold text-emerald-300">
+                            Lien reçu par l&apos;élève après paiement SasPay
+                          </label>
+                          <input
+                            type="url"
+                            value={item.accessUrl ?? ''}
+                            onChange={(e) =>
+                              updateItem(item.id, {
+                                accessUrl: e.target.value,
+                                url: '',
+                              })
+                            }
+                            placeholder="https://t.me/... ou https://drive.google.com/... ou lien vidéo"
+                            className={inputClass}
+                          />
+                          <textarea
+                            rows={2}
+                            value={item.accessMessage ?? ''}
+                            onChange={(e) =>
+                              updateItem(item.id, { accessMessage: e.target.value })
+                            }
+                            placeholder="Message ou instructions pour l'élève après paiement (optionnel)"
+                            className={inputClass}
+                          />
+                        </div>
                         <div className="grid grid-cols-3 gap-2">
                           <input
                             type="number"
