@@ -1,0 +1,6 @@
+{
+  "name": "Djibril Barry · Liens",
+  "description": "Page de liens, formations crypto et P2P, avis clients et questions fréquentes inspirée de djofi.com/djibrilbarry.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
