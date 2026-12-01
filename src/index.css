@@ -2,8 +2,9 @@
 
 @layer base {
   html {
+    scroll-behavior: smooth;
     font-family: "IBM Plex Sans", system-ui, -apple-system, sans-serif;
-    background-color: #0b0b0f;
+    background-color: #090B10;
     color: #ffffff;
   }
 
@@ -11,6 +12,15 @@
   h2,
   h3 {
     font-family: "Plus Jakarta Sans", "IBM Plex Sans", system-ui, sans-serif;
+  }
+
+  .font-display-serif {
+    font-family: "Playfair Display", Georgia, serif;
+  }
+
+  .font-data {
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, monospace;
+    font-variant-numeric: tabular-nums;
   }
 }
 

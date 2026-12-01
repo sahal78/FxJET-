@@ -148,7 +148,7 @@ export function AnalysisChart({
           <button
             type="button"
             onClick={() => setShowZones((prev) => !prev)}
-            className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-white/15 bg-white/[0.05] px-2 py-1 text-[11px] font-semibold text-amber-300 hover:bg-white/10"
+            className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-white/15 bg-[#0B0E15] px-2 py-1 text-[11px] font-semibold text-amber-300 hover:bg-white/10"
           >
             {showZones ? (
               <>
@@ -164,7 +164,7 @@ export function AnalysisChart({
           </button>
         </div>
 
-        <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0c0c10]">
+        <div className="overflow-hidden rounded-xl border border-white/10 bg-[#0B0E15]">
           <svg
             viewBox={`0 0 ${width} ${height}`}
             className="block h-auto w-full select-none"
@@ -474,7 +474,7 @@ export function AnalysisChart({
           <button
             type="button"
             onClick={() => setShowZones((prev) => !prev)}
-            className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-white/15 bg-white/[0.05] px-2 py-1 text-[11px] font-semibold text-amber-300 hover:bg-white/10"
+            className="inline-flex items-center gap-1 whitespace-nowrap rounded-lg border border-white/15 bg-[#0B0E15] px-2 py-1 text-[11px] font-semibold text-amber-300 hover:bg-white/10"
           >
             {showZones ? (
               <>

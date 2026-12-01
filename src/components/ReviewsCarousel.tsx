@@ -39,25 +39,32 @@ export function ReviewsCarousel({ list }: { list: ReviewItem[] }) {
 
   return (
     <section aria-label="Avis clients">
-      <h2 className="pt-3 pb-3 text-xs font-black tracking-[0.18em] text-amber-300 uppercase">
-        Ils en parlent
-      </h2>
+      <div className="mb-4">
+        <p className="text-xs font-semibold tracking-wide text-amber-400">
+          Communauté
+        </p>
+        <h2 className="font-display-serif mt-0.5 text-2xl font-bold text-white">
+          Ils en parlent
+        </h2>
+      </div>
       <div
         ref={trackRef}
-        className="no-scrollbar -mx-4 flex gap-3 overflow-x-auto px-4 pb-1"
+        className="no-scrollbar -mx-4 flex gap-4 overflow-x-auto px-4 pb-1 md:mx-0 md:grid md:grid-cols-3 md:gap-5 md:overflow-visible md:px-0 md:pb-0"
       >
         {orderedReviews.map((review, index) => (
           <figure
             key={`${review.author}-${index}`}
-            className="w-64 shrink-0 rounded-2xl border border-white/10 bg-white/[0.06] p-4"
+            className="flex w-72 shrink-0 flex-col justify-between rounded-2xl border border-white/10 bg-[#11151E] p-5 md:w-auto"
           >
-            <p className="text-amber-300" aria-label="4 étoiles sur 5">
-              ★★★★
-            </p>
-            <blockquote className="mt-1 text-sm leading-relaxed text-slate-200">
-              « {review.text} »
-            </blockquote>
-            <figcaption className="mt-2 text-xs font-bold text-amber-300">
+            <div>
+              <p className="text-xs tracking-widest text-amber-400" aria-label="4 étoiles sur 5">
+                ★★★★
+              </p>
+              <blockquote className="mt-2.5 text-sm leading-relaxed text-slate-200">
+                « {review.text} »
+              </blockquote>
+            </div>
+            <figcaption className="mt-4 border-t border-white/10 pt-3 text-xs font-bold text-slate-300">
               — {review.author}
             </figcaption>
           </figure>

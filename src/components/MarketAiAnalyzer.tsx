@@ -129,11 +129,18 @@ export interface SubscriberAccessInfo {
   expiresAt: string;
 }
 
+export type MarketAnalyzerType = MarketType;
+
 interface MarketAiAnalyzerProps {
   subscriptionRequired?: boolean;
   adminToken?: string | null;
   subscriberInfo?: SubscriberAccessInfo | null;
   expiredNotice?: string | null;
+  selectedAssetRequest?: {
+    asset: string;
+    market: MarketType;
+    nonce: number;
+  } | null;
   onSubscriberCleared?: () => void;
   onChangePlan?: () => void;
 }
@@ -153,6 +160,7 @@ export function MarketAiAnalyzer({
   adminToken = null,
   subscriberInfo = null,
   expiredNotice = null,
+  selectedAssetRequest = null,
   onSubscriberCleared,
   onChangePlan,
 }: MarketAiAnalyzerProps) {
@@ -175,6 +183,13 @@ export function MarketAiAnalyzer({
       setError(null);
     }
   }, [hasAiAccess]);
+
+  useEffect(() => {
+    if (!selectedAssetRequest) return;
+    setMarket(selectedAssetRequest.market);
+    setAsset(selectedAssetRequest.asset);
+    setError(null);
+  }, [selectedAssetRequest]);
 
   const handleMarketSwitch = (next: MarketType) => {
     setMarket(next);
@@ -306,7 +321,7 @@ export function MarketAiAnalyzer({
       );
     }
     return (
-      <span className="inline-flex items-center gap-1.5 text-sm font-bold text-amber-300">
+      <span className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-200">
         <Minus className="h-4 w-4 shrink-0" aria-hidden="true" />
         <span>{trend}</span>
       </span>
@@ -319,13 +334,18 @@ export function MarketAiAnalyzer({
       aria-label="Analyser le marché avec l'IA"
       onPaste={handlePaste}
     >
-      <h2 className="pt-3 pb-3 text-xs font-black tracking-[0.18em] text-amber-300 uppercase">
-        Analyser le marché avec l&apos;IA
-      </h2>
+      <div className="mb-3">
+        <p className="text-xs font-semibold tracking-wide text-amber-400">
+          Terminal IA FXJET
+        </p>
+        <h2 className="font-display-serif mt-0.5 text-2xl font-bold text-white">
+          Analyser le marché avec l&apos;IA
+        </h2>
+      </div>
 
-      <div className="rounded-2xl border border-white/10 bg-[#17171c] p-4">
+      <div className="rounded-2xl border border-white/10 bg-[#11151E] p-5">
         {!hasAiAccess ? (
-          <div className="space-y-3.5">
+          <div className="space-y-4">
             {expiredNotice && (
               <div
                 role="alert"
@@ -335,18 +355,18 @@ export function MarketAiAnalyzer({
               </div>
             )}
 
-            <div className="rounded-xl border border-amber-400/35 bg-amber-400/[0.06] p-3.5">
+            <div className="rounded-xl border border-amber-400/30 bg-amber-400/[0.05] p-4">
               <div className="flex items-center gap-2 text-xs font-bold text-amber-300">
                 <Lock className="h-4 w-4 shrink-0" aria-hidden="true" />
-                <span>Abonnement IA requis pour accéder à l&apos;outil</span>
+                <span>Abonnement IA requis pour accéder au terminal</span>
               </div>
               <p className="mt-2 text-sm leading-relaxed text-slate-300">
-                Souscrivez à un abonnement ci-dessous pour débloquer l&apos;analyse de marché IA (Crypto, Forex / Or, Deriv Synthétiques, P2P CFA) et le tracé des zones sur vos graphiques. L&apos;accès s&apos;active automatiquement après paiement.
+                Souscrivez à un abonnement ci-dessous pour débloquer l&apos;analyse IA multi-marchés (Crypto, Forex / Or, Deriv Synthétiques, P2P CFA) et le tracé automatique des zones sur vos graphiques. L&apos;accès s&apos;active immédiatement après paiement.
               </p>
 
               <a
                 href="#abonnements"
-                className="mt-3 inline-flex w-full items-center justify-center rounded-full bg-amber-400 px-4 py-2.5 text-xs font-bold text-black transition hover:bg-amber-300"
+                className="mt-4 inline-flex w-full items-center justify-center rounded-xl bg-red-600 px-4 py-2.5 text-xs font-bold text-white transition hover:bg-red-500"
               >
                 Choisir un abonnement IA (dès 1 600 FCFA) ↓
               </a>
@@ -360,14 +380,14 @@ export function MarketAiAnalyzer({
 
             {/* Statut d'abonnement IA */}
             {adminToken ? (
-              <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
+              <div className="mt-3 flex items-center justify-between gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
                 <span className="inline-flex items-center gap-1.5 font-semibold">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
                   <span>Accès propriétaire actif · IA illimitée</span>
                 </span>
               </div>
             ) : subscriberInfo ? (
-              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-400/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
+              <div className="mt-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-xs text-emerald-200">
                 <span className="inline-flex items-center gap-1.5 font-semibold">
                   <CheckCircle2 className="h-3.5 w-3.5 shrink-0 text-emerald-400" aria-hidden="true" />
                   <span>
@@ -386,7 +406,7 @@ export function MarketAiAnalyzer({
                         ?.scrollIntoView({ behavior: 'smooth' });
                     }
                   }}
-                  className="text-[11px] font-semibold text-emerald-300 underline hover:text-white"
+                  className="text-[11px] font-semibold text-amber-300 underline hover:text-white"
                 >
                   Changer de plan
                 </button>
@@ -394,322 +414,322 @@ export function MarketAiAnalyzer({
             ) : null}
 
             <form onSubmit={(e) => void handleSubmit(e)} className="mt-4 space-y-3.5">
-          {/* Sélecteur de marché */}
-          <div
-            role="tablist"
-            aria-label="Type de marché"
-            className="grid grid-cols-2 gap-1 rounded-xl bg-white/[0.05] p-1 sm:grid-cols-4"
-          >
-            {(
-              [
-                { id: 'crypto', label: 'Crypto' },
-                { id: 'forex', label: 'Forex / Or' },
-                { id: 'deriv', label: 'Deriv Synth.' },
-                { id: 'p2p', label: 'P2P CFA' },
-              ] as const
-            ).map((tab) => (
-              <button
-                key={tab.id}
-                type="button"
-                role="tab"
-                aria-selected={market === tab.id}
-                onClick={() => handleMarketSwitch(tab.id)}
-                className={`whitespace-nowrap rounded-lg px-2 py-2 text-xs font-bold transition ${
-                  market === tab.id
-                    ? 'bg-amber-400 text-black'
-                    : 'text-slate-300 hover:text-white'
-                }`}
+              {/* Sélecteur de marché */}
+              <div
+                role="tablist"
+                aria-label="Type de marché"
+                className="grid grid-cols-2 gap-1 rounded-xl border border-white/10 bg-[#0B0E15] p-1 sm:grid-cols-4"
               >
-                {tab.label}
-              </button>
-            ))}
-          </div>
-
-          {/* Actifs rapides */}
-          <div className="flex flex-wrap gap-1.5">
-            {MARKET_PRESETS[market].map((preset) => (
-              <button
-                key={preset}
-                type="button"
-                onClick={() => setAsset(preset)}
-                className={`whitespace-nowrap rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
-                  asset.toUpperCase() === preset.toUpperCase()
-                    ? 'border-amber-400/70 bg-amber-400/15 text-amber-200'
-                    : 'border-white/10 bg-white/[0.04] text-slate-300 hover:border-white/25 hover:text-white'
-                }`}
-              >
-                {preset}
-              </button>
-            ))}
-          </div>
-
-          {/* Capture du graphique */}
-          <div>
-            <span className="mb-1 block text-xs font-medium text-slate-400">
-              Capture du graphique (optionnel)
-            </span>
-            {captureDataUrl ? (
-              <div className="relative overflow-hidden rounded-xl border border-amber-400/40 bg-black/40 p-2">
-                <img
-                  src={captureDataUrl}
-                  alt={captureName || 'Capture de graphique'}
-                  className="max-h-48 w-full rounded-lg object-contain"
-                />
-                <div className="mt-2 flex items-center justify-between gap-2 px-1">
-                  <span className="truncate text-xs text-slate-300">
-                    {captureName || 'Capture prête pour analyse'}
-                  </span>
+                {(
+                  [
+                    { id: 'crypto', label: 'Crypto' },
+                    { id: 'forex', label: 'Forex / Or' },
+                    { id: 'deriv', label: 'Deriv Synth.' },
+                    { id: 'p2p', label: 'P2P CFA' },
+                  ] as const
+                ).map((tab) => (
                   <button
+                    key={tab.id}
                     type="button"
-                    onClick={() => {
-                      setCaptureDataUrl(null);
-                      setCaptureName('');
-                    }}
-                    className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold text-white hover:bg-white/20"
+                    role="tab"
+                    aria-selected={market === tab.id}
+                    onClick={() => handleMarketSwitch(tab.id)}
+                    className={`whitespace-nowrap rounded-lg px-2 py-2 text-xs font-bold transition ${
+                      market === tab.id
+                        ? 'bg-red-600 text-white'
+                        : 'text-slate-300 hover:text-white'
+                    }`}
                   >
-                    <X className="h-3.5 w-3.5" aria-hidden="true" />
-                    <span>Retirer</span>
+                    {tab.label}
                   </button>
+                ))}
+              </div>
+
+              {/* Actifs rapides */}
+              <div className="flex flex-wrap gap-1.5">
+                {MARKET_PRESETS[market].map((preset) => (
+                  <button
+                    key={preset}
+                    type="button"
+                    onClick={() => setAsset(preset)}
+                    className={`whitespace-nowrap rounded-lg border px-2.5 py-1 text-xs font-semibold transition ${
+                      asset.toUpperCase() === preset.toUpperCase()
+                        ? 'border-amber-400/60 bg-amber-400/12 text-amber-200'
+                        : 'border-white/10 bg-[#0B0E15] text-slate-300 hover:border-white/25 hover:text-white'
+                    }`}
+                  >
+                    {preset}
+                  </button>
+                ))}
+              </div>
+
+              {/* Capture du graphique */}
+              <div>
+                <span className="mb-1 block text-xs font-medium text-slate-400">
+                  Capture du graphique (optionnel)
+                </span>
+                {captureDataUrl ? (
+                  <div className="relative overflow-hidden rounded-xl border border-amber-400/40 bg-black/40 p-2">
+                    <img
+                      src={captureDataUrl}
+                      alt={captureName || 'Capture de graphique'}
+                      className="max-h-48 w-full rounded-lg object-contain"
+                    />
+                    <div className="mt-2 flex items-center justify-between gap-2 px-1">
+                      <span className="truncate text-xs text-slate-300">
+                        {captureName || 'Capture prête pour analyse'}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setCaptureDataUrl(null);
+                          setCaptureName('');
+                        }}
+                        className="inline-flex shrink-0 items-center gap-1 whitespace-nowrap rounded-lg border border-white/15 bg-white/10 px-2.5 py-1 text-xs font-semibold text-white hover:bg-white/20"
+                      >
+                        <X className="h-3.5 w-3.5" aria-hidden="true" />
+                        <span>Retirer</span>
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <label className="flex cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-dashed border-white/20 bg-[#0B0E15] px-3 py-3 text-xs font-semibold text-slate-200 transition hover:border-amber-400/60 hover:bg-amber-400/5">
+                    <Camera className="h-4 w-4 shrink-0 text-amber-400" aria-hidden="true" />
+                    <span>
+                      {market === 'deriv'
+                        ? 'Envoyer ou coller une capture (Deriv MT5, Deriv Trader)'
+                        : 'Envoyer ou coller une capture (TradingView, MT5, Binance)'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      onChange={handleFileChange}
+                      className="hidden"
+                    />
+                  </label>
+                )}
+              </div>
+
+              {/* Actif personnalisé + Horizon */}
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                <div>
+                  <label
+                    htmlFor="market-asset-input"
+                    className="mb-1 block text-xs font-medium text-slate-400"
+                  >
+                    Actif ou paire
+                  </label>
+                  <input
+                    id="market-asset-input"
+                    type="text"
+                    value={asset}
+                    onChange={(e) => setAsset(e.target.value)}
+                    placeholder="Ex : BTC/USDT, XAU/USD, Volatility 75..."
+                    className="w-full rounded-xl border border-white/15 bg-[#0B0E15] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
+                  />
+                </div>
+
+                <div>
+                  <label
+                    htmlFor="market-timeframe-select"
+                    className="mb-1 block text-xs font-medium text-slate-400"
+                  >
+                    Horizon
+                  </label>
+                  <select
+                    id="market-timeframe-select"
+                    value={timeframe}
+                    onChange={(e) => setTimeframe(e.target.value)}
+                    className="w-full rounded-xl border border-white/15 bg-[#0B0E15] px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
+                  >
+                    {TIMEFRAMES.map((tf) => (
+                      <option key={tf} value={tf}>
+                        {tf}
+                      </option>
+                    ))}
+                  </select>
                 </div>
               </div>
-            ) : (
-              <label className="flex cursor-pointer items-center justify-center gap-2.5 rounded-xl border border-dashed border-white/20 bg-white/[0.03] px-3 py-3 text-xs font-semibold text-slate-200 transition hover:border-amber-400/60 hover:bg-amber-400/5">
-                <Camera className="h-4 w-4 shrink-0 text-amber-300" aria-hidden="true" />
-                <span>
-                  {market === 'deriv'
-                    ? 'Envoyer ou coller une capture (Deriv MT5, Deriv Trader)'
-                    : 'Envoyer ou coller une capture (TradingView, MT5, Binance)'}
-                </span>
+
+              <div>
+                <label
+                  htmlFor="market-question-input"
+                  className="mb-1 block text-xs font-medium text-slate-400"
+                >
+                  Précision ou stratégie (optionnel)
+                </label>
                 <input
-                  type="file"
-                  accept="image/*"
-                  onChange={handleFileChange}
-                  className="hidden"
+                  id="market-question-input"
+                  type="text"
+                  value={question}
+                  onChange={(e) => setQuestion(e.target.value)}
+                  placeholder="Ex : Acheter maintenant ou attendre ? Cassure valide ?"
+                  className="w-full rounded-xl border border-white/15 bg-[#0B0E15] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
                 />
-              </label>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading || (!asset.trim() && !captureDataUrl)}
+                className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-red-500 disabled:cursor-not-allowed disabled:opacity-60"
+              >
+                {loading ? (
+                  <>
+                    <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                    <span>Analyse en cours...</span>
+                  </>
+                ) : (
+                  <>
+                    <Sparkles className="h-4 w-4" aria-hidden="true" />
+                    <span>
+                      {captureDataUrl
+                        ? 'Analyser la capture avec l’IA'
+                        : "Lancer l'analyse IA"}
+                    </span>
+                  </>
+                )}
+              </button>
+            </form>
+
+            {error && (
+              <div
+                role="alert"
+                className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-500/40 bg-rose-950/50 p-3 text-xs leading-relaxed text-rose-200"
+              >
+                <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
+                <span>{error}</span>
+              </div>
             )}
-          </div>
 
-          {/* Actif personnalisé + Horizon */}
-          <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-            <div>
-              <label
-                htmlFor="market-asset-input"
-                className="mb-1 block text-xs font-medium text-slate-400"
-              >
-                Actif ou paire
-              </label>
-              <input
-                id="market-asset-input"
-                type="text"
-                value={asset}
-                onChange={(e) => setAsset(e.target.value)}
-                placeholder="Ex : BTC/USDT, XAU/USD, Volatility 75..."
-                className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
-              />
-            </div>
-
-            <div>
-              <label
-                htmlFor="market-timeframe-select"
-                className="mb-1 block text-xs font-medium text-slate-400"
-              >
-                Horizon
-              </label>
-              <select
-                id="market-timeframe-select"
-                value={timeframe}
-                onChange={(e) => setTimeframe(e.target.value)}
-                className="w-full rounded-xl border border-white/15 bg-[#1f1f26] px-3 py-2 text-sm text-white focus:border-amber-400 focus:outline-none"
-              >
-                {TIMEFRAMES.map((tf) => (
-                  <option key={tf} value={tf}>
-                    {tf}
-                  </option>
-                ))}
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label
-              htmlFor="market-question-input"
-              className="mb-1 block text-xs font-medium text-slate-400"
-            >
-              Précision ou stratégie (optionnel)
-            </label>
-            <input
-              id="market-question-input"
-              type="text"
-              value={question}
-              onChange={(e) => setQuestion(e.target.value)}
-              placeholder="Ex : Acheter maintenant ou attendre ? Cassure valide ?"
-              className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
-            />
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading || (!asset.trim() && !captureDataUrl)}
-            className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-amber-400 px-4 py-2.5 text-sm font-bold text-black transition hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-60"
-          >
-            {loading ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
-                <span>Analyse en cours...</span>
-              </>
-            ) : (
-              <>
-                <Sparkles className="h-4 w-4" aria-hidden="true" />
-                <span>
-                  {captureDataUrl
-                    ? 'Analyser la capture avec l’IA'
-                    : "Lancer l'analyse IA"}
-                </span>
-              </>
-            )}
-          </button>
-        </form>
-
-        {error && (
-          <div
-            role="alert"
-            className="mt-4 flex items-start gap-2.5 rounded-xl border border-rose-500/40 bg-rose-950/50 p-3 text-xs leading-relaxed text-rose-200"
-          >
-            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-rose-400" aria-hidden="true" />
-            <span>{error}</span>
-          </div>
-        )}
-
-        {result && (
-          <div className="mt-5 space-y-4 border-t border-white/10 pt-4">
-            {/* Cotation en direct si disponible */}
-            {result.liveQuote && (
-              <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
-                <div>
-                  <span className="font-semibold text-white">
-                    {result.liveQuote.symbol}
-                  </span>
-                  <span className="mx-1.5 text-slate-500" aria-hidden="true">
-                    ·
-                  </span>
-                  <span className="tabular-nums font-bold text-amber-300">
-                    {result.liveQuote.price}
-                  </span>
-                  {result.liveQuote.change24h && (
-                    <>
+            {result && (
+              <div className="mt-5 space-y-4 border-t border-white/10 pt-4">
+                {/* Cotation en direct si disponible */}
+                {result.liveQuote && (
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-300">
+                    <div>
+                      <span className="font-semibold text-white">
+                        {result.liveQuote.symbol}
+                      </span>
                       <span className="mx-1.5 text-slate-500" aria-hidden="true">
                         ·
                       </span>
-                      <span
-                        className={`tabular-nums font-semibold ${
-                          result.liveQuote.change24h.startsWith('-')
-                            ? 'text-rose-400'
-                            : 'text-emerald-400'
-                        }`}
-                      >
-                        {result.liveQuote.change24h} (24h)
+                      <span className="font-data font-bold text-amber-300">
+                        {result.liveQuote.price}
                       </span>
-                    </>
-                  )}
+                      {result.liveQuote.change24h && (
+                        <>
+                          <span className="mx-1.5 text-slate-500" aria-hidden="true">
+                            ·
+                          </span>
+                          <span
+                            className={`font-data font-semibold ${
+                              result.liveQuote.change24h.startsWith('-')
+                                ? 'text-rose-400'
+                                : 'text-emerald-400'
+                            }`}
+                          >
+                            {result.liveQuote.change24h} (24h)
+                          </span>
+                        </>
+                      )}
+                    </div>
+                    <span className="text-[11px] text-slate-400">
+                      {result.liveQuote.source}
+                    </span>
+                  </div>
+                )}
+
+                {/* Tendance & Risque */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs text-slate-400">Tendance :</span>
+                    {renderTrendIndicator(result.analysis.trend)}
+                  </div>
+                  <span className="text-xs text-slate-300">
+                    Risque :{' '}
+                    <strong className="font-semibold text-white">
+                      {result.analysis.riskLevel}
+                    </strong>
+                  </span>
                 </div>
-                <span className="text-[11px] text-slate-400">
-                  {result.liveQuote.source}
-                </span>
+
+                {/* Graphique avec zones tracées */}
+                <AnalysisChart
+                  symbol={result.liveQuote?.symbol || result.asset}
+                  interval={result.candleInterval ?? null}
+                  candles={result.candles ?? []}
+                  levels={result.analysis.numericLevels}
+                  capturedImage={result.capturedImage}
+                  overlay={result.analysis.chartOverlay}
+                />
+
+                {/* Synthèse */}
+                <p className="text-sm leading-relaxed text-slate-200">
+                  {result.analysis.summary}
+                </p>
+
+                {/* Niveaux clés */}
+                <div className="grid grid-cols-1 gap-3 border-y border-white/10 py-3 sm:grid-cols-3">
+                  <div>
+                    <p className="text-[11px] font-bold tracking-wide text-slate-400 uppercase">
+                      Zone d&apos;achat / Entrée
+                    </p>
+                    <p className="font-data mt-1 text-sm font-bold text-emerald-300">
+                      {result.analysis.entryZone}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold tracking-wide text-slate-400 uppercase">
+                      Objectifs (TP)
+                    </p>
+                    <p className="font-data mt-1 text-sm font-bold text-amber-300">
+                      {result.analysis.targets}
+                    </p>
+                  </div>
+                  <div>
+                    <p className="text-[11px] font-bold tracking-wide text-slate-400 uppercase">
+                      Où s&apos;arrêter (SL)
+                    </p>
+                    <p className="font-data mt-1 text-sm font-bold text-rose-300">
+                      {result.analysis.stopLoss}
+                    </p>
+                  </div>
+                </div>
+
+                {/* Points clés */}
+                {result.analysis.keyPoints.length > 0 && (
+                  <div>
+                    <p className="text-xs font-bold text-amber-400 uppercase">
+                      Points clés
+                    </p>
+                    <ul className="mt-1.5 space-y-1 text-sm text-slate-300">
+                      {result.analysis.keyPoints.map((point, idx) => (
+                        <li key={idx} className="flex items-start gap-2">
+                          <span className="text-red-400" aria-hidden="true">
+                            •
+                          </span>
+                          <span>{point}</span>
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+
+                {/* Plan d'action */}
+                <div>
+                  <p className="text-xs font-bold text-amber-400 uppercase">
+                    Plan d&apos;action
+                  </p>
+                  <p className="mt-1 text-sm leading-relaxed text-slate-200">
+                    {result.analysis.actionPlan}
+                  </p>
+                </div>
+
+                <p className="text-[11px] leading-relaxed text-slate-500">
+                  Information éducative générée par IA — ne constitue pas un conseil en investissement. Gérez toujours votre risque.
+                </p>
               </div>
             )}
-
-            {/* Tendance & Risque */}
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-2">
-                <span className="text-xs text-slate-400">Tendance :</span>
-                {renderTrendIndicator(result.analysis.trend)}
-              </div>
-              <span className="text-xs text-slate-300">
-                Risque :{' '}
-                <strong className="font-semibold text-white">
-                  {result.analysis.riskLevel}
-                </strong>
-              </span>
-            </div>
-
-            {/* Graphique avec zones tracées */}
-            <AnalysisChart
-              symbol={result.liveQuote?.symbol || result.asset}
-              interval={result.candleInterval ?? null}
-              candles={result.candles ?? []}
-              levels={result.analysis.numericLevels}
-              capturedImage={result.capturedImage}
-              overlay={result.analysis.chartOverlay}
-            />
-
-            {/* Synthèse */}
-            <p className="text-sm leading-relaxed text-slate-200">
-              {result.analysis.summary}
-            </p>
-
-            {/* Niveaux clés */}
-            <div className="grid grid-cols-1 gap-3 border-y border-white/10 py-3 sm:grid-cols-3">
-              <div>
-                <p className="text-[11px] font-bold tracking-wide text-slate-400 uppercase">
-                  Zone d&apos;achat / Entrée
-                </p>
-                <p className="mt-1 tabular-nums text-sm font-bold text-emerald-300">
-                  {result.analysis.entryZone}
-                </p>
-              </div>
-              <div>
-                <p className="text-[11px] font-bold tracking-wide text-slate-400 uppercase">
-                  Objectifs (TP)
-                </p>
-                <p className="mt-1 tabular-nums text-sm font-bold text-amber-300">
-                  {result.analysis.targets}
-                </p>
-              </div>
-              <div>
-                <p className="text-[11px] font-bold tracking-wide text-slate-400 uppercase">
-                  Où s&apos;arrêter (SL)
-                </p>
-                <p className="mt-1 tabular-nums text-sm font-bold text-rose-300">
-                  {result.analysis.stopLoss}
-                </p>
-              </div>
-            </div>
-
-            {/* Points clés */}
-            {result.analysis.keyPoints.length > 0 && (
-              <div>
-                <p className="text-xs font-bold text-amber-300 uppercase">
-                  Points clés
-                </p>
-                <ul className="mt-1.5 space-y-1 text-sm text-slate-300">
-                  {result.analysis.keyPoints.map((point, idx) => (
-                    <li key={idx} className="flex items-start gap-2">
-                      <span className="text-amber-400" aria-hidden="true">
-                        •
-                      </span>
-                      <span>{point}</span>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            )}
-
-            {/* Plan d'action */}
-            <div>
-              <p className="text-xs font-bold text-amber-300 uppercase">
-                Plan d&apos;action
-              </p>
-              <p className="mt-1 text-sm leading-relaxed text-slate-200">
-                {result.analysis.actionPlan}
-              </p>
-            </div>
-
-            <p className="text-[11px] leading-relaxed text-slate-500">
-              Information éducative générée par IA — ne constitue pas un conseil en investissement. Gérez toujours votre risque.
-            </p>
-          </div>
-        )}
           </>
         )}
       </div>

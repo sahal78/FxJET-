@@ -241,17 +241,17 @@ export function FormationCheckoutModal({
           : `Inscription à ${formation?.title}`
       }
     >
-      <div className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#121218] p-5 text-white shadow-2xl">
+      <div className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#11151E] p-5 text-white shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div>
-            <p className="text-xs font-black tracking-[0.16em] text-amber-300 uppercase">
+            <p className="text-xs font-semibold tracking-wide text-amber-400">
               Formation {brandName}
             </p>
             <h3 className="mt-1 text-base font-extrabold leading-snug text-white">
               {accessResult ? accessResult.formationTitle : formation?.title}
             </h3>
             {!accessResult && formation?.price && (
-              <p className="mt-0.5 tabular-nums text-sm font-extrabold text-amber-300">
+              <p className="font-data mt-0.5 text-sm font-extrabold text-amber-300">
                 {formatPrice(formation.price, formation.currency)}
               </p>
             )}
@@ -287,7 +287,7 @@ export function FormationCheckoutModal({
                   href={accessResult.accessUrl}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-amber-400 px-4 py-2.5 text-xs font-bold text-black hover:bg-amber-300"
+                  className="flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-red-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-500"
                 >
                   <GraduationCap className="h-4 w-4" aria-hidden="true" />
                   <span>Accéder à ma formation ›</span>
@@ -295,7 +295,7 @@ export function FormationCheckoutModal({
                 <button
                   type="button"
                   onClick={() => void handleCopyAccessUrl(accessResult.accessUrl!)}
-                  className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-black/35 px-3 py-2 text-[11px] font-semibold text-slate-200 hover:bg-white/10"
+                  className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-white/15 bg-[#0B0E15] px-3 py-2 text-[11px] font-semibold text-slate-200 hover:bg-white/10"
                 >
                   {copiedLink ? (
                     <>
@@ -344,7 +344,7 @@ export function FormationCheckoutModal({
               href={pendingClaim.checkoutUrl}
               target="_blank"
               rel="noopener noreferrer"
-              className="flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-amber-400 px-4 py-2.5 text-xs font-bold text-black hover:bg-amber-300"
+              className="flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-red-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-500"
             >
               <ExternalLink className="h-3.5 w-3.5" aria-hidden="true" />
               <span>Payer sur SasPay ›</span>
@@ -399,7 +399,7 @@ export function FormationCheckoutModal({
                     onChange={(e) => setCustomerName(e.target.value)}
                     placeholder="Nom complet (ex : Awa Sossou)"
                     aria-label="Nom complet"
-                    className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
+                    className="w-full rounded-xl border border-white/15 bg-[#0B0E15] px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
                   />
                   <input
                     type="email"
@@ -409,7 +409,7 @@ export function FormationCheckoutModal({
                     onChange={(e) => setCustomerEmail(e.target.value)}
                     placeholder="Adresse email (ex : client@exemple.com)"
                     aria-label="Adresse email"
-                    className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
+                    className="w-full rounded-xl border border-white/15 bg-[#0B0E15] px-3 py-2 text-xs text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
                   />
                 </div>
 
@@ -422,7 +422,7 @@ export function FormationCheckoutModal({
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-full bg-amber-400 px-4 py-2.5 text-xs font-bold text-black hover:bg-amber-300 disabled:opacity-60"
+                  className="flex w-full items-center justify-center gap-1.5 whitespace-nowrap rounded-xl bg-red-600 px-4 py-2.5 text-xs font-bold text-white hover:bg-red-500 disabled:opacity-60"
                 >
                   {submitting ? (
                     <>
@@ -447,7 +447,7 @@ export function FormationCheckoutModal({
                     href={supportHref}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="flex w-full items-center justify-center gap-1.5 rounded-full border border-emerald-400/40 bg-emerald-500/15 px-4 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25"
+                    className="flex w-full items-center justify-center gap-1.5 rounded-xl border border-emerald-400/40 bg-emerald-500/15 px-4 py-2 text-xs font-bold text-emerald-200 hover:bg-emerald-500/25"
                   >
                     <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
                     <span>Contacter sur WhatsApp</span>

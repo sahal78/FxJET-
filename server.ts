@@ -1397,6 +1397,63 @@ async function startServer() {
     });
   });
 
+  let marketWatchCache: {
+    updatedAt: string;
+    ts: number;
+    quotes: Array<{
+      symbol: string;
+      market: 'crypto' | 'forex' | 'p2p';
+      price: string;
+      change24h?: string;
+      source: string;
+    }>;
+  } | null = null;
+
+  app.get('/api/market-watch', async (_req, res) => {
+    if (marketWatchCache && Date.now() - marketWatchCache.ts < 30000) {
+      res.json({
+        updatedAt: marketWatchCache.updatedAt,
+        quotes: marketWatchCache.quotes,
+      });
+      return;
+    }
+
+    const targets: Array<{
+      asset: string;
+      market: 'crypto' | 'forex' | 'p2p';
+      displaySymbol: string;
+    }> = [
+      { asset: 'EUR/USD', market: 'forex', displaySymbol: 'EUR/USD' },
+      { asset: 'GBP/USD', market: 'forex', displaySymbol: 'GBP/USD' },
+      { asset: 'BTC/USDT', market: 'crypto', displaySymbol: 'BTC/USDT' },
+      { asset: 'ETH/USDT', market: 'crypto', displaySymbol: 'ETH/USDT' },
+      { asset: 'SOL/USDT', market: 'crypto', displaySymbol: 'SOL/USDT' },
+      { asset: 'USDT/FCFA', market: 'p2p', displaySymbol: 'USDT/XOF' },
+    ];
+
+    const settled = await Promise.all(
+      targets.map(async (t) => {
+        const q = await fetchLiveQuote(t.asset, t.market);
+        return {
+          symbol: t.displaySymbol,
+          market: t.market,
+          price: q?.price ?? '—',
+          change24h: q?.change24h,
+          source: q?.source ?? 'Indisponible',
+        };
+      })
+    );
+
+    const updatedAt = new Date().toISOString();
+    marketWatchCache = {
+      updatedAt,
+      ts: Date.now(),
+      quotes: settled,
+    };
+
+    res.json({ updatedAt, quotes: settled });
+  });
+
   app.get('/api/subscriber/session', (req, res) => {
     const state = readState();
     if (state.profile.aiSubscriptionRequired === false) {

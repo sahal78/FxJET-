@@ -30,7 +30,7 @@ export function VerifiedBadge({ className = 'h-6 w-6' }: { className?: string })
 export function BrandMark({ className = 'h-10 w-10' }: { className?: string }) {
   return (
     <span
-      className={`inline-flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-teal-500 to-teal-700 ${className}`}
+      className={`inline-flex shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-red-600 to-rose-700 ${className}`}
       aria-hidden="true"
     >
       <svg viewBox="0 0 100 100" className="h-[70%] w-[70%]">

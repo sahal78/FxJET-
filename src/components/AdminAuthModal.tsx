@@ -75,7 +75,7 @@ export function AdminAuthModal({
       aria-modal="true"
       aria-label="Accès propriétaire"
     >
-      <div className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#121218] p-5 text-white shadow-2xl">
+      <div className="w-full max-w-sm rounded-2xl border border-white/15 bg-[#11151E] p-5 text-white shadow-2xl">
         <div className="flex items-start justify-between gap-3">
           <div className="flex items-center gap-2.5">
             <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-xl bg-amber-400/15 text-amber-300">
@@ -124,7 +124,7 @@ export function AdminAuthModal({
               value={password}
               onChange={(e) => setPassword(e.target.value)}
               placeholder="••••••••"
-              className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
+              className="w-full rounded-xl border border-white/15 bg-[#0B0E15] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
             />
           </div>
 
@@ -142,7 +142,7 @@ export function AdminAuthModal({
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
+                className="w-full rounded-xl border border-white/15 bg-[#0B0E15] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
               />
             </div>
           )}
@@ -159,7 +159,7 @@ export function AdminAuthModal({
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-full bg-amber-400 px-4 py-2.5 text-sm font-bold text-black transition hover:bg-amber-300 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 whitespace-nowrap rounded-xl bg-red-600 px-4 py-2.5 text-sm font-bold text-white transition hover:bg-red-500 disabled:opacity-60"
           >
             <KeyRound className="h-4 w-4" aria-hidden="true" />
             <span>

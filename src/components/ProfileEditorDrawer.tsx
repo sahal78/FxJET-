@@ -284,7 +284,7 @@ export function ProfileEditorDrawer({
   };
 
   const inputClass =
-    'w-full rounded-xl border border-white/15 bg-white/[0.06] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none';
+    'w-full rounded-xl border border-white/15 bg-[#0B0E15] px-3 py-2 text-sm text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none';
 
   return (
     <div
@@ -293,7 +293,7 @@ export function ProfileEditorDrawer({
       aria-modal="true"
       aria-label="Personnaliser votre page"
     >
-      <div className="flex h-full w-full max-w-lg flex-col border-l border-white/10 bg-[#121218] text-white shadow-2xl">
+      <div className="flex h-full w-full max-w-lg flex-col border-l border-white/10 bg-[#11151E] text-white shadow-2xl">
         <div className="flex items-center justify-between border-b border-white/10 px-5 py-4">
           <div>
             <h2 className="text-base font-bold text-white">
@@ -346,7 +346,7 @@ export function ProfileEditorDrawer({
               onClick={() => setTab(item.id)}
               className={`whitespace-nowrap rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                 tab === item.id
-                  ? 'bg-amber-400 text-black'
+                  ? 'bg-red-600 text-white'
                   : 'text-slate-300 hover:bg-white/10 hover:text-white'
               }`}
             >
@@ -474,7 +474,7 @@ export function ProfileEditorDrawer({
                 <button
                   type="button"
                   onClick={() => addItem('formation')}
-                  className="inline-flex items-center gap-1 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-bold text-black hover:bg-amber-300"
+                  className="inline-flex items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-500"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Formation</span>
@@ -671,7 +671,7 @@ export function ProfileEditorDrawer({
                               })
                             }
                             placeholder="Ancien prix barré"
-                            className="w-36 rounded-xl border border-white/15 bg-white/[0.06] px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
+                            className="w-36 rounded-xl border border-white/15 bg-[#0B0E15] px-2.5 py-1.5 text-xs text-white placeholder:text-slate-500 focus:border-amber-400 focus:outline-none"
                           />
                         </div>
                       </div>
@@ -687,7 +687,7 @@ export function ProfileEditorDrawer({
               <button
                 type="button"
                 onClick={addReview}
-                className="inline-flex items-center gap-1 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-bold text-black hover:bg-amber-300"
+                className="inline-flex items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-500"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Ajouter un avis</span>
@@ -736,7 +736,7 @@ export function ProfileEditorDrawer({
               <button
                 type="button"
                 onClick={addFaq}
-                className="inline-flex items-center gap-1 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-bold text-black hover:bg-amber-300"
+                className="inline-flex items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-500"
               >
                 <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                 <span>Ajouter une question</span>
@@ -820,7 +820,7 @@ export function ProfileEditorDrawer({
                     </ol>
                   </div>
                 )}
-                <div className="space-y-1.5 rounded-xl border border-white/10 bg-black/35 p-2.5">
+                <div className="space-y-1.5 rounded-xl border border-white/10 bg-[#0B0E15] p-2.5">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] font-semibold text-slate-300">
                       URL du webhook SasPay :
@@ -831,7 +831,7 @@ export function ProfileEditorDrawer({
                       className={`inline-flex shrink-0 items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-bold transition ${
                         webhookCopyState === 'copied'
                           ? 'bg-emerald-500/20 text-emerald-300'
-                          : 'bg-amber-400 text-black hover:bg-amber-300'
+                          : 'bg-red-600 text-white hover:bg-red-500'
                       }`}
                     >
                       {webhookCopyState === 'copied' ? (
@@ -942,7 +942,7 @@ export function ProfileEditorDrawer({
                 <button
                   type="button"
                   onClick={addPlan}
-                  className="inline-flex items-center gap-1 rounded-xl bg-amber-400 px-3 py-1.5 text-xs font-bold text-black hover:bg-amber-300"
+                  className="inline-flex items-center gap-1 rounded-xl bg-red-600 px-3 py-1.5 text-xs font-bold text-white hover:bg-red-500"
                 >
                   <Plus className="h-3.5 w-3.5" aria-hidden="true" />
                   <span>Ajouter un abonnement</span>

@@ -25,19 +25,19 @@ export function PromoCountdown({ items }: { items: PageItem[] }) {
   const seconds = Math.floor(remaining / 1000) % 60;
 
   const unitClass =
-    'tabular-nums rounded-md bg-red-900/80 px-1.5 py-0.5 text-sm font-bold text-white';
+    'font-data rounded-md bg-[#0B0E15] px-2 py-0.5 text-xs font-bold text-amber-300 border border-amber-400/30';
 
   return (
-    <div className="sticky top-2 z-10 mt-6 overflow-hidden rounded-2xl border border-red-500/40 shadow-lg">
-      <p className="bg-red-600 px-3 py-1.5 text-center text-xs font-black tracking-wide text-white uppercase">
-        Promo sur les formations
+    <div className="mb-6 flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-red-500/30 bg-[#11151E] px-4 py-3">
+      <p className="text-xs font-bold tracking-wider text-red-400 uppercase">
+        Offre promotionnelle limitée sur les formations
       </p>
-      <p className="flex flex-wrap items-center justify-center gap-1.5 bg-red-950/90 px-3 py-2 text-xs font-bold text-red-200 backdrop-blur-sm">
-        <span>Fin de la promo dans</span>
-        {days > 0 && <span className={unitClass}>{days} j</span>}
-        <span className={unitClass}>{hours} h</span>
-        <span className={unitClass}>{minutes} min</span>
-        <span className={unitClass}>{seconds} s</span>
+      <p className="flex flex-wrap items-center gap-1.5 text-xs font-semibold text-slate-300">
+        <span>Fin dans</span>
+        {days > 0 && <span className={unitClass}>{days}j</span>}
+        <span className={unitClass}>{hours}h</span>
+        <span className={unitClass}>{minutes}m</span>
+        <span className={unitClass}>{seconds}s</span>
       </p>
     </div>
   );
